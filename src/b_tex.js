@@ -14,7 +14,8 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('yunagi.'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('yunagi.'+k):localStorage.setItem('yunagi.'+k,JSON.stringify(v))}catch{}}};
 /* 'run' is set while the picture is on screen and cleared when the page is left. Finding it at start means the phone
    killed the page, nearly always for memory: begin one step lighter each time. */
-const CRASHED=!!LS.get('run'),TIER=(()=>{let t=clamp(+LS.get('tier')||0,0,2);if(CRASHED&&t<2)LS.set('tier',++t);LS.set('run',null);return t})();
+/* 'boot' is the same mark for a start that never finished; leaving within ten seconds is only impatience */
+const CRASHED=!!LS.get('run')||!!LS.get('boot'),TIER=(()=>{let t=clamp(+LS.get('tier')||0,0,2);if(CRASHED&&t<2)LS.set('tier',++t);LS.set('run',null);LS.set('boot',1);return t})();{const t0=Date.now();addEventListener('pagehide',()=>{if(!window.__up&&Date.now()-t0<1e4)LS.set('boot',null)})}
 const GFX=MOBILE?[{pr:1.75,sh:2560,sky:1024,aa:4},{pr:1.45,sh:2048,sky:768,aa:4},{pr:1.2,sh:1536,sky:512,aa:2}][TIER]:[{pr:1.75,sh:4096,sky:1536,aa:4},{pr:1.4,sh:3072,sky:1024,aa:4},{pr:1,sh:2048,sky:768,aa:2}][TIER];
 
 /* ---------- procedural textures ---------- */
@@ -95,4 +96,4 @@ const leafTex=(flower)=>cv(256,256,(g)=>{g.clearRect(0,0,256,256);for(let i=0;i<
     if(flower&&i>9){for(let k=0;k<3;k++){g.rotate(2.09);g.fillStyle=`rgb(${235*l},${70*l+30*rnd()},${140*l+30*rnd()})`;g.beginPath();g.ellipse(0,9,8,12,0,0,7);g.fill()}g.fillStyle='#fff2c0';g.fillRect(-2,-2,4,4)}
     else{g.fillStyle=`rgb(${(95+40*rnd())*l},${(125+30*rnd())*l},${55*l})`;g.beginPath();g.ellipse(0,0,6.5,15,0,0,7);g.fill();g.strokeStyle='#0002';g.beginPath();g.moveTo(0,-13);g.lineTo(0,13);g.stroke()}g.restore()}});
 
-window.__lib=1;clearTimeout(bootTimer);const stage=(m,p)=>{$('msg').textContent=m;$('prog').firstChild.style.width=p+'%'};
+window.__lib=1;clearTimeout(bootTimer);const stage=(m,p)=>{window.__stage=m;$('msg').textContent=m;$('prog').firstChild.style.width=p+'%'};

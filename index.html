@@ -84,7 +84,7 @@ html:not(.fight) :is(#mk,#pk),.clean :is(#mk,#pk){opacity:0!important}
 .dial .du0,.dial .du{stroke-width:5;fill:none}.dial .du0{stroke:rgba(12,21,31,.62)}.dial .du{stroke:#6fc0ff;stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt;transition:stroke-dashoffset .15s,stroke .2s}.dial em{position:absolute;inset:0 0 14%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:28px;line-height:1;color:#fff;text-shadow:0 0 6px #0c151f,0 1px 3px #0c151f}.dial em:empty{display:none}.dial.lock svg>g:last-of-type,.dial.lock .nd{opacity:.22}.dial.lock b{opacity:.6}.dial.no{animation:no .32s}@keyframes no{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
 html:not(.touch).fight #pad{display:block;right:24px;bottom:92px;width:70px;height:70px}html:not(.touch) #pad :is(#bCut,#bWave){display:none}html:not(.touch) #bGuard{right:0;bottom:0;pointer-events:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="scrim"></div><div id="scrimT"></div>
 <div id="title"><h1>夕凪の港町</h1><div><p id="sub"></p><button id="cont" class="plate" hidden>続きから</button><button id="fight" class="plate">剣を抜く</button><button id="pickT" hidden>場所を選ぶ</button><button id="go">街を歩く</button><button id="diffT"></button></div></div>
@@ -95,6 +95,9 @@ html:not(.touch).fight #pad{display:block;right:24px;bottom:92px;width:70px;heig
 /* works even when the 3D library never arrives */
 function bootFail(m){if(window.__up)return;document.getElementById('msg').textContent=m;document.getElementById('prog').hidden=true;document.getElementById('retry').hidden=false}
 document.getElementById('retry').onclick=()=>location.reload();
+/* say why it stopped instead of standing still; the small line is for whoever has to fix it */
+function bootWhy(e){if(window.__up)return;const m=String(e&&(e.message||e)||'');if(/^(Script error\.?|ResizeObserver.*)$/.test(m))return;bootFail(/webgl/i.test(m)?'3D表示を開始できませんでした。ほかのタブやアプリを閉じて、再読み込みしてください':'準備の途中で止まりました。再読み込みしてください');let d=document.getElementById('why');if(!d){d=document.createElement('div');d.id='why';d.style.cssText='margin-top:14px;max-width:300px;font-size:12px;line-height:1.5;opacity:.65;text-align:center;overflow-wrap:anywhere';document.getElementById('retry').after(d)}d.textContent=(window.__stage||'最初の準備')+'：'+m.slice(0,140)}
+addEventListener('error',e=>e.message&&bootWhy(e.error||e.message));addEventListener('unhandledrejection',e=>bootWhy(e.reason));
 const bootTimer=setTimeout(()=>{if(!window.__lib)bootFail('通信に時間がかかっています')},20000);
 </script>
 <script type="module" onerror="bootFail('3Dの部品を読み込めませんでした。通信状況を確認して、再読み込みしてください')">
@@ -114,7 +117,8 @@ const MOBILE=matchMedia('(pointer:coarse)').matches;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('yunagi.'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('yunagi.'+k):localStorage.setItem('yunagi.'+k,JSON.stringify(v))}catch{}}};
 /* 'run' is set while the picture is on screen and cleared when the page is left. Finding it at start means the phone
    killed the page, nearly always for memory: begin one step lighter each time. */
-const CRASHED=!!LS.get('run'),TIER=(()=>{let t=clamp(+LS.get('tier')||0,0,2);if(CRASHED&&t<2)LS.set('tier',++t);LS.set('run',null);return t})();
+/* 'boot' is the same mark for a start that never finished; leaving within ten seconds is only impatience */
+const CRASHED=!!LS.get('run')||!!LS.get('boot'),TIER=(()=>{let t=clamp(+LS.get('tier')||0,0,2);if(CRASHED&&t<2)LS.set('tier',++t);LS.set('run',null);LS.set('boot',1);return t})();{const t0=Date.now();addEventListener('pagehide',()=>{if(!window.__up&&Date.now()-t0<1e4)LS.set('boot',null)})}
 const GFX=MOBILE?[{pr:1.75,sh:2560,sky:1024,aa:4},{pr:1.45,sh:2048,sky:768,aa:4},{pr:1.2,sh:1536,sky:512,aa:2}][TIER]:[{pr:1.75,sh:4096,sky:1536,aa:4},{pr:1.4,sh:3072,sky:1024,aa:4},{pr:1,sh:2048,sky:768,aa:2}][TIER];
 
 /* ---------- procedural textures ---------- */
@@ -195,7 +199,7 @@ const leafTex=(flower)=>cv(256,256,(g)=>{g.clearRect(0,0,256,256);for(let i=0;i<
     if(flower&&i>9){for(let k=0;k<3;k++){g.rotate(2.09);g.fillStyle=`rgb(${235*l},${70*l+30*rnd()},${140*l+30*rnd()})`;g.beginPath();g.ellipse(0,9,8,12,0,0,7);g.fill()}g.fillStyle='#fff2c0';g.fillRect(-2,-2,4,4)}
     else{g.fillStyle=`rgb(${(95+40*rnd())*l},${(125+30*rnd())*l},${55*l})`;g.beginPath();g.ellipse(0,0,6.5,15,0,0,7);g.fill();g.strokeStyle='#0002';g.beginPath();g.moveTo(0,-13);g.lineTo(0,13);g.stroke()}g.restore()}});
 
-window.__lib=1;clearTimeout(bootTimer);const stage=(m,p)=>{$('msg').textContent=m;$('prog').firstChild.style.width=p+'%'};
+window.__lib=1;clearTimeout(bootTimer);const stage=(m,p)=>{window.__stage=m;$('msg').textContent=m;$('prog').firstChild.style.width=p+'%'};
 
 /* ---------- shared shader patch: baked ambient shade + lamp light, haze, snow, wet ground ---------- */
 const WM=160;
@@ -767,7 +771,7 @@ const PRE={
 const INL={sunset:[[1,.6,.3],2.6,[1,.58,.36],3.2],night:[[1,.62,.32],4.2,[.25,.42,.9],0.8],snow:[[1,.64,.34],4.0,[.5,.65,1],1.4],morning:[[1,.7,.42],0.9,[1,.96,.88],5.0]};
 /* ---------- renderer ---------- */
 const Q=new URLSearchParams(location.search),canvas=$('c');
-const R=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+const R=(()=>{const o={canvas,antialias:false};try{return new THREE.WebGLRenderer({...o,powerPreference:'high-performance'})}catch{return new THREE.WebGLRenderer(o)}})();
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=true;
 aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,.06,900);
@@ -905,9 +909,9 @@ async function boot(){try{stage('石畳を敷いています',15);await wait();c
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,900),MAT.water);sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.3,-386);const sea2=sea;scene.add(sea);sea.receiveShadow=true;scene.add(snowP,dust,jets);
   hideInMirror=[sea,snowP,dust,...ms.filter(m=>['cobble','slabW'].includes(m.userData.mat))];hashCol();roomM=ms.filter(m=>m.userData.rk);hideInMirror.push(...roomM,...ms.filter(m=>!m.userData.rk&&['metal','flower','glassy','sign'].includes(m.userData.mat)));buildTowerParts();countryside();freeCPU();BT.init();HERO.init();resize();setPreset(cur);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(resize,180)});
   const h=window.claude?.hot;h?.snapshot?.(()=>({p:me.p.toArray(),y:me.yaw,c:cur}));const d=h?.data;if(d?.p){me.p.fromArray(d.p);me.yaw=d.y;if(PRE[d.c])setPreset(d.c)}
-  stage('空を描いています',95);await wait();cine(0);render();window.__up=1;
+  stage('空を描いています',95);await wait();cine(0);render();window.__up=1;LS.set('boot',null);
   window.__t={viewSync,ambience,joy,ptr,R,me,cam,SHOTS,setPreset,render,U,scene,move,free,resize,FIN,bloom,MAT,floorAt,groundY,COL,BT,HERO,TW,TF,stepTower};
-  resumeUI();if(!window.__hold){$('veil').classList.add('off');alive(1);requestAnimationFrame(t=>{last=t;loop(t)})}else window.__ready=1}catch(e){console.error(e);bootFail('この端末では3D表示を開始できませんでした');window.__ready='err '+e.stack}}
+  resumeUI();if(!window.__hold){$('veil').classList.add('off');alive(1);requestAnimationFrame(t=>{last=t;loop(t)})}else window.__ready=1}catch(e){console.error(e);bootWhy(e);window.__ready='err '+e.stack}}
 boot();
 
 /* ==================== sword fight ====================

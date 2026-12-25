@@ -84,7 +84,7 @@ html:not(.fight) :is(#mk,#pk),.clean :is(#mk,#pk){opacity:0!important}
 .dial .du0,.dial .du{stroke-width:5;fill:none}.dial .du0{stroke:rgba(12,21,31,.62)}.dial .du{stroke:#6fc0ff;stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt;transition:stroke-dashoffset .15s,stroke .2s}.dial em{position:absolute;inset:0 0 14%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:28px;line-height:1;color:#fff;text-shadow:0 0 6px #0c151f,0 1px 3px #0c151f}.dial em:empty{display:none}.dial.lock svg>g:last-of-type,.dial.lock .nd{opacity:.22}.dial.lock b{opacity:.6}.dial.no{animation:no .32s}@keyframes no{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
 html:not(.touch).fight #pad{display:block;right:24px;bottom:92px;width:70px;height:70px}html:not(.touch) #pad :is(#bCut,#bWave){display:none}html:not(.touch) #bGuard{right:0;bottom:0;pointer-events:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas><div id="scrim"></div><div id="scrimT"></div>
 <div id="title"><h1>夕凪の港町</h1><div><p id="sub"></p><button id="cont" class="plate" hidden>続きから</button><button id="fight" class="plate">剣を抜く</button><button id="pickT" hidden>場所を選ぶ</button><button id="go">街を歩く</button><button id="diffT"></button></div></div>
@@ -95,6 +95,9 @@ html:not(.touch).fight #pad{display:block;right:24px;bottom:92px;width:70px;heig
 /* works even when the 3D library never arrives */
 function bootFail(m){if(window.__up)return;document.getElementById('msg').textContent=m;document.getElementById('prog').hidden=true;document.getElementById('retry').hidden=false}
 document.getElementById('retry').onclick=()=>location.reload();
+/* say why it stopped instead of standing still; the small line is for whoever has to fix it */
+function bootWhy(e){if(window.__up)return;const m=String(e&&(e.message||e)||'');if(/^(Script error\.?|ResizeObserver.*)$/.test(m))return;bootFail(/webgl/i.test(m)?'3D表示を開始できませんでした。ほかのタブやアプリを閉じて、再読み込みしてください':'準備の途中で止まりました。再読み込みしてください');let d=document.getElementById('why');if(!d){d=document.createElement('div');d.id='why';d.style.cssText='margin-top:14px;max-width:300px;font-size:12px;line-height:1.5;opacity:.65;text-align:center;overflow-wrap:anywhere';document.getElementById('retry').after(d)}d.textContent=(window.__stage||'最初の準備')+'：'+m.slice(0,140)}
+addEventListener('error',e=>e.message&&bootWhy(e.error||e.message));addEventListener('unhandledrejection',e=>bootWhy(e.reason));
 const bootTimer=setTimeout(()=>{if(!window.__lib)bootFail('通信に時間がかかっています')},20000);
 </script>
 <script type="module" onerror="bootFail('3Dの部品を読み込めませんでした。通信状況を確認して、再読み込みしてください')">

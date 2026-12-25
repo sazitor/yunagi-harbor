@@ -26,7 +26,7 @@ const PRE={
 const INL={sunset:[[1,.6,.3],2.6,[1,.58,.36],3.2],night:[[1,.62,.32],4.2,[.25,.42,.9],0.8],snow:[[1,.64,.34],4.0,[.5,.65,1],1.4],morning:[[1,.7,.42],0.9,[1,.96,.88],5.0]};
 /* ---------- renderer ---------- */
 const Q=new URLSearchParams(location.search),canvas=$('c');
-const R=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+const R=(()=>{const o={canvas,antialias:false};try{return new THREE.WebGLRenderer({...o,powerPreference:'high-performance'})}catch{return new THREE.WebGLRenderer(o)}})();
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=THREE.NoToneMapping;R.info.autoReset=true;
 aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,.06,900);
@@ -164,7 +164,7 @@ async function boot(){try{stage('石畳を敷いています',15);await wait();c
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,900),MAT.water);sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.3,-386);const sea2=sea;scene.add(sea);sea.receiveShadow=true;scene.add(snowP,dust,jets);
   hideInMirror=[sea,snowP,dust,...ms.filter(m=>['cobble','slabW'].includes(m.userData.mat))];hashCol();roomM=ms.filter(m=>m.userData.rk);hideInMirror.push(...roomM,...ms.filter(m=>!m.userData.rk&&['metal','flower','glassy','sign'].includes(m.userData.mat)));buildTowerParts();countryside();freeCPU();BT.init();HERO.init();resize();setPreset(cur);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(resize,180)});
   const h=window.claude?.hot;h?.snapshot?.(()=>({p:me.p.toArray(),y:me.yaw,c:cur}));const d=h?.data;if(d?.p){me.p.fromArray(d.p);me.yaw=d.y;if(PRE[d.c])setPreset(d.c)}
-  stage('空を描いています',95);await wait();cine(0);render();window.__up=1;
+  stage('空を描いています',95);await wait();cine(0);render();window.__up=1;LS.set('boot',null);
   window.__t={viewSync,ambience,joy,ptr,R,me,cam,SHOTS,setPreset,render,U,scene,move,free,resize,FIN,bloom,MAT,floorAt,groundY,COL,BT,HERO,TW,TF,stepTower};
-  resumeUI();if(!window.__hold){$('veil').classList.add('off');alive(1);requestAnimationFrame(t=>{last=t;loop(t)})}else window.__ready=1}catch(e){console.error(e);bootFail('この端末では3D表示を開始できませんでした');window.__ready='err '+e.stack}}
+  resumeUI();if(!window.__hold){$('veil').classList.add('off');alive(1);requestAnimationFrame(t=>{last=t;loop(t)})}else window.__ready=1}catch(e){console.error(e);bootWhy(e);window.__ready='err '+e.stack}}
 boot();

@@ -33,7 +33,7 @@
 
 ## 作り
 
-- [three.js](https://threejs.org/) 0.160（CDNから読み込み）。町も人物も敵も、ほとんどをコードで作っています
+- [three.js](https://threejs.org/) 0.160（`vendor/` に同梱）。町も人物も敵も、ほとんどをコードで作っています
 - `src/` のファイルをつなぐと `index.html` になります
 
 ```sh

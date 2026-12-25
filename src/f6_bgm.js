@@ -1,0 +1,17 @@
+/* ==================== music: one file per scene, fetched when it is close and dropped when it is past ==================== */
+/* each file carries a quarter second of its own end before the start and of its start after the end, so the loop has no seam whatever the decoder adds */
+const BG={D:[43.636372, 32.0, 35.555556, 38.4, 38.4, 42.666667, 42.68619, 34.285714, 36.0, 60.0],pad:.25,id:0,v:null,bus:null,buf:new Map(),on:LS.get('bgm')!==0,open:-1,hold:0,rate:1},BGNEXT={4:5,6:7,7:8,8:9};
+function bgLoad(i){if(!i)return null;let p=BG.buf.get(i);if(!p){p=fetch(`bgm/${String(i).padStart(2,'0')}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const o=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,32000),q=o.decodeAudioData(b,ok,no);q?.catch?.(no)}));p.catch(()=>setTimeout(()=>{if(BG.buf.get(i)==p){BG.buf.delete(i);if(BG.id==i)BG.id=-1}},4000));BG.buf.set(i,p)}return p}
+/* which piece, and how present: 0 as if heard through a wall, 1 in full */
+function bgWant(){const has=k=>E.some(e=>e.kind==k&&e.st!='die');if(!BT.on)return[{sunset:1,night:2,snow:4,morning:10}[cur],cur=='morning'?.8:.35];
+  if(BT.over)return BT.hp<=0?[BG.id,-1]:TF.to?[10,1]:[0,0];const b=E.find(e=>e.kind=='eater'&&e.st!='die');if(b){if(b.hp<=b.K.hp*.5)b.late=1;return[b.late?9:8,1]}if(has('bull'))return[6,1];if(has('mage'))return[5,1];
+  if(BT.fl!=null)return BT.fl>=2?[0,0]:[7,BT.phase=='fight'?1:.45];if(BT.wave==4)return[6,.1];return[BT.wave+1,BT.phase=='fight'||E.length?1:.1]}
+function bgStop(tau){const v=BG.v;if(!v)return;BG.v=null;const t=AC.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,tau);v.s.stop(t+tau*6);v.s.onended=()=>{v.s.disconnect();v.g.disconnect();v.s.buffer=null}}
+function bgPlay(i){const from=BG.id;BG.id=i;bgStop(i==9?.12:i?.5:1.1);if(!i)return;const p=bgLoad(i);p.then(b=>{if(BG.id!=i||BG.v)return;const t=AC.currentTime,s=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=BG.pad;s.loopEnd=BG.pad+BG.D[i-1];l.type='lowpass';l.frequency.value=600;g.gain.value=0;s.connect(l).connect(g).connect(BG.bus);s.start(t,BG.pad);BG.v={s,l,g};BG.open=-2;BG.fast=i>=8||from==0},()=>{})}
+function bgTick(dt){if(!BG.bus){BG.bus=AC.createGain();BG.bus.gain.value=BG.on?.6:0;BG.bus.connect(master)}if(!BG.on)return;let[i,o]=bgWant();if(i==-1)i=0;if(i!=BG.id)bgPlay(i);
+  const nx=BT.on?(BT.wave<3&&BT.phase=='wait'&&BT.fl==null?BT.wave+2:BGNEXT[i]||(BT.fl==2&&!i?8:0)):0;if(nx)bgLoad(nx);for(const k of BG.buf.keys())if(k!=i&&k!=nx)BG.buf.delete(k);
+  const v=BG.v;if(!v)return;const t=AC.currentTime;/* stay open a moment after the last foe falls */if(o>=1)BG.hold=1.6;else if((BG.hold-=dt)>0&&o>=0&&BG.open>=1)o=BG.open;
+  if(o!=BG.open){const up=o>BG.open,tau=BG.fast?.08:up?.22:.9;BG.fast=0;BG.open=o;v.l.frequency.setTargetAtTime(o<0?320:o>=1?16000:520*Math.pow(16,o),t,tau);v.g.gain.setTargetAtTime(o<0?.3:.5+.5*o,t,tau)}
+  const r=o<0?.55:BT.on&&BT.sand>0?.74:1;if(r!=BG.rate||v.r!=r){BG.rate=v.r=r;v.s.playbackRate.setTargetAtTime(r,t,.35)}}
+function bgBtn(){$('bgm').textContent=BG.on?'曲 入':'曲 切';$('bgm').setAttribute('aria-pressed',BG.on)}bgBtn();
+$('bgm').onclick=()=>{BG.on=!BG.on;LS.set('bgm',BG.on?1:0);bgBtn();if(BG.bus)BG.bus.gain.setTargetAtTime(BG.on?.6:0,AC.currentTime,.2);if(!BG.on&&AC){setTimeout(()=>{if(!BG.on){bgStop(.05);BG.id=0;BG.buf.clear()}},900)}};

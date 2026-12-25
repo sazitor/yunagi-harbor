@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>夕凪の港町</title>
+<meta name="description" content="止まった時を、斬り開け。闇をまとった四つの時計を壊し、時計塔の頂で鐘を鳴らす、ブラウザで無料で遊べる3D剣戟アクション。"><meta property="og:title" content="夕凪の港町"><meta property="og:description" content="止まった時を、斬り開け。闇をまとった四つの時計を壊し、時計塔の頂で鐘を鳴らす、ブラウザで無料で遊べる3D剣戟アクション。"><meta property="og:type" content="website"><meta property="og:url" content="https://sazitor.github.io/yunagi-harbor/"><meta property="og:image" content="https://sazitor.github.io/yunagi-harbor/media/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Old+Mincho&display=swap">
+<style>
+/* UI taken from the town itself: blue enamel street plates. enamel #1b4a7a, porcelain #f7faf9, night ink #0c151f */
+:root{color-scheme:dark;--enamel:#1b4a7a;--porcelain:#f7faf9;--ink:12,21,31;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c151f;color:var(--porcelain);font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;touch-action:none;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;min-width:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd36b;outline-offset:3px}
+[hidden]{display:none!important}
+.plate{background:var(--enamel);color:var(--porcelain);border-radius:5px;box-shadow:inset 0 0 0 3px var(--enamel),inset 0 0 0 4.5px var(--porcelain),0 2px 10px rgba(var(--ink),.5)}
+.plate:active{background:#143a61}
+#scrim{position:fixed;inset:auto 0 0;height:min(560px,78%);background:linear-gradient(transparent,rgba(var(--ink),.42) 42%,rgba(var(--ink),.8));pointer-events:none;transition:opacity .6s}
+#scrimT{position:fixed;inset:0 0 auto;height:calc(112px + var(--st));background:linear-gradient(rgba(var(--ink),.72),rgba(var(--ink),.5) 55%,transparent);pointer-events:none;opacity:0;transition:opacity .6s}
+#title{position:fixed;left:24px;right:24px;bottom:calc(96px + var(--sb));display:flex;align-items:flex-end;gap:24px;transition:opacity .6s}
+#title h1{writing-mode:vertical-rl;font:400 clamp(48px,8.6vh,80px)/1 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;margin:0 0 -4px -6px;white-space:nowrap}
+#title p{margin:0 0 20px;max-width:15em;font-size:16px;text-wrap:balance;word-break:auto-phrase}
+#go{padding:0 32px;height:56px;font-size:18px;font-weight:700}
+#bar{position:fixed;left:16px;right:16px;bottom:calc(16px + var(--sb));display:flex;align-items:center;transition:opacity .4s}
+#bar button{padding:0 12px}
+#bar .t{position:relative}
+#bar .t[aria-pressed=true]{font-weight:700}
+#bar .t[aria-pressed=true]::before{content:"";position:absolute;inset:6px 1px;border:1.5px solid var(--porcelain);border-radius:4px}
+#bar .u{font-size:14px;color:#d3dde4}
+#bar .sp{flex:1}
+.walk #title,.walk #scrim{opacity:0;pointer-events:none}
+.walk #title{visibility:hidden}
+.walk #scrimT{opacity:1}
+.walk #bar{bottom:auto;top:calc(8px + var(--st))}
+#x{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(var(--ink),.5);opacity:0}
+.walk #x{opacity:1}.tp #x{opacity:0}
+#view{position:fixed;right:16px;top:calc(64px + var(--st));display:none;padding:0 12px;font-size:14px;color:#d3dde4;background:rgba(var(--ink),.5);border-radius:4px}.walk #view{display:block}.clean #view{opacity:0;pointer-events:none}
+#stick{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(27,74,122,.12) 40%,rgba(10,24,42,.42) 100%);box-shadow:inset 0 0 0 2px #d9b566cc,inset 0 0 0 5px rgba(10,24,42,.35)}
+#stick::before{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from -1.5deg,#f7faf9c0 0 3deg,transparent 0 30deg);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%);mask:radial-gradient(closest-side,transparent 86%,#000 87%)}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff,#e6e3d8 45%,#b9b3a0);box-shadow:0 0 0 2px #b08a40,0 3px 8px rgba(var(--ink),.5)}
+#jump{position:fixed;right:24px;bottom:calc(36px + var(--sb));width:78px;height:78px}
+#hint{position:fixed;left:0;right:0;margin:auto;width:fit-content;max-width:calc(100% - 32px);bottom:calc(32px + var(--sb));text-align:center;font-size:15px;line-height:1.6;background:rgba(var(--ink),.78);border-radius:4px;padding:8px 16px;opacity:0;transition:opacity .4s;pointer-events:none;text-wrap:balance}
+.touch #hint{bottom:calc(128px + var(--sb))}
+.clean #title,.clean #bar,.clean #x,.clean #jump,.clean #scrim,.clean #scrimT{opacity:0;pointer-events:none}
+#veil{position:fixed;inset:0;background:#0c151f;display:grid;place-content:center;justify-items:center;text-align:center;transition:opacity .6s;z-index:5;padding:24px}
+#veil.off{opacity:0;pointer-events:none}
+#msg{font-size:18px;max-width:18em;text-wrap:balance;word-break:auto-phrase;min-height:1.7em}
+#prog{width:200px;height:3px;margin-top:16px;background:#f7faf930}#prog i{display:block;height:100%;width:0;background:var(--porcelain);transition:width .4s}
+#retry{padding:0 32px;height:56px;margin-top:20px;font-weight:700}
+#fight{padding:0 32px;height:56px;font-size:18px;font-weight:700}
+#cont,#fight.plate{padding:0 28px;height:56px;font-size:18px;font-weight:700}#fight:not(.plate){padding:0 14px;font-size:16px;font-weight:500;height:56px}#go{padding:0 20px;margin-left:4px;font-size:16px;font-weight:500;height:56px}
+.fight #bar .t{display:none}
+#hud{position:fixed;left:16px;top:calc(60px + var(--st));display:none;pointer-events:none}.fight #hud{display:block}
+#hp{width:min(46vw,240px);height:10px;border-radius:3px;background:rgba(var(--ink),.7);box-shadow:0 0 0 1.5px var(--porcelain);overflow:hidden}#hpb{height:100%;width:100%;background:var(--porcelain);transition:width .2s}
+#ki{display:flex;gap:9px;margin:13px 0 0 4px}#ki i{width:13px;height:13px;transform:rotate(45deg);box-shadow:0 0 0 1.5px var(--porcelain);background:rgba(var(--ink),.6)}#ki .on{background:#58a8ff;box-shadow:0 0 0 1.5px #fff,0 0 12px #58a8ff}
+#left{position:absolute;left:0;top:44px;white-space:nowrap;font-size:14px;text-shadow:0 1px 4px rgba(var(--ink),.9)}
+#say{position:fixed;left:0;right:0;top:24%;text-align:center;font:400 34px/1.3 "Zen Old Mincho","Hiragino Mincho ProN",serif;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 2px 14px rgba(var(--ink),.95);padding:0 24px;text-wrap:balance}
+#mk,#pk{position:fixed;left:0;top:0;opacity:0;pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 1px 5px rgba(var(--ink),1),0 0 2px rgba(var(--ink),1)}
+#mk b{display:block;font:400 21px/1.2 "Zen Old Mincho","Hiragino Mincho ProN",serif}#mk span{font-size:14px;font-weight:700}#mk::after{content:"";display:block;width:11px;height:11px;margin:5px auto 0;transform:rotate(45deg);background:#58a8ff;box-shadow:0 0 0 1.5px #fff,0 0 12px #58a8ff}#pk{font-size:14px;line-height:1.45;font-weight:700}
+html:not(.fight) :is(#mk,#pk),.clean :is(#mk,#pk){opacity:0!important}
+#hurt{position:fixed;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(4,10,24,.96))}
+#threat{position:fixed;left:50%;top:50%;pointer-events:none}#threat i{position:absolute;left:-26px;top:-6px;width:52px;height:12px;border-top:4px solid #ff8a5c;border-radius:50%;opacity:0}
+/* the controls are pocket watches: brass rim, navy glass, porcelain drawing */
+.dial{position:absolute;border-radius:50%;min-width:0;min-height:0;touch-action:none;pointer-events:auto;color:var(--porcelain);background:radial-gradient(circle at 36% 26%,rgba(96,146,196,.5),rgba(27,74,122,.62) 38%,rgba(10,24,42,.78) 78%);box-shadow:0 3px 12px rgba(var(--ink),.5);transition:transform .09s,filter .15s}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.dial b{position:absolute;left:0;right:0;bottom:15%;font-size:12px;line-height:1;font-weight:700;text-align:center;text-shadow:0 0 4px rgba(var(--ink),.9),0 1px 2px rgba(var(--ink),.9)}
+.dial .nd{transform-origin:50px 50px;transition:transform .45s cubic-bezier(.2,1.5,.4,1)}.dial .sg{stroke:rgba(247,250,249,.2);transition:stroke .12s}.dial .sg.on{stroke:#ffd36b}
+.dial:is(.hot,:active){transform:scale(.93);filter:brightness(1.35)}.dial:is(.hot,:active) .nd{transform:rotate(30deg);transition-duration:.08s}.dial.low{filter:saturate(.35) brightness(.75);opacity:.72}
+#pad{position:fixed;right:16px;bottom:calc(24px + var(--sb));width:190px;height:190px;display:none;pointer-events:none}.fight.touch #pad{display:block}
+#bCut{right:0;bottom:0;width:106px;height:106px}#bCut b{font-size:16px;bottom:14%}#bGuard{right:89px;bottom:89px;width:70px;height:70px}#bWave{right:18px;bottom:119px;width:70px;height:70px}#bWave b{font-size:11px}
+.fight #jump{right:calc(16px + 119px);bottom:calc(24px + 18px + var(--sb));width:70px;height:70px}
+.fight #hint{bottom:auto;top:calc(142px + var(--st));white-space:pre-line}.fight #say{top:32%}
+#end{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:rgba(var(--ink),.72);padding:24px;z-index:3}#end.win{place-content:end center;padding-bottom:calc(36px + var(--sb));background:linear-gradient(transparent 38%,rgba(var(--ink),.55) 60%,rgba(var(--ink),.88))}:root:has(#end:not([hidden])) :is(#pad,#items,#hud,#hint,#jump,#view,#say,#mk,#pk){opacity:0!important;pointer-events:none}#end h2{font:400 52px/1.2 "Zen Old Mincho","Hiragino Mincho ProN",serif;margin:0 0 12px}#end p{margin:0 0 24px;max-width:22em;text-wrap:balance;word-break:auto-phrase}#again{padding:0 28px;height:56px;font-weight:700}#leave{margin-top:8px;padding:0 20px;color:#d3dde4}
+:is(#pick,#diff){position:fixed;inset:0;z-index:6;display:grid;align-content:center;justify-content:center;grid-template-columns:min(420px,100% - 40px);background:rgba(var(--ink),.88);padding:calc(12px + var(--st)) 0 calc(12px + var(--sb));overflow:auto;touch-action:pan-y}:is(#pick,#diff)[hidden]{display:none}:is(#pick,#diff) h2{font:400 34px/1.3 "Zen Old Mincho","Hiragino Mincho ProN",serif;margin:0 0 12px}:is(#pick,#diff) p{margin:-4px 0 12px;font-size:14px;color:#ffd98a}:is(#pickL,#diffL) button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 6px;border-radius:4px;text-align:left}:is(#pickL,#diffL) button:active,:is(#pickL,#diffL) button:focus-visible{background:var(--enamel)}:is(#pickL,#diffL) i{flex:none;width:11px;height:11px;margin:0 4px;transform:rotate(45deg);background:#58a8ff;box-shadow:0 0 0 1.5px var(--porcelain)}:is(#pickL,#diffL) b{font-size:18px}:is(#pickL,#diffL) span{margin-left:auto;font-size:14px;color:#c3d0da}:is(#pickL,#diffL) :disabled{color:#8b99a5;pointer-events:none}:is(#pickL,#diffL) :disabled i{background:none;box-shadow:0 0 0 1.5px #8b99a5}:is(#pickL,#diffL) :disabled b{font-size:16px;font-weight:500}:is(#pickX,#diffX){justify-self:start;margin-top:10px;padding:0 6px;min-height:48px}@media(max-height:560px){:is(#pickL,#diffL){display:grid;grid-template-columns:1fr 1fr;column-gap:20px}:is(#pick,#diff){grid-template-columns:min(720px,100% - 40px)}:is(#pickL,#diffL) button{min-height:46px}}#pickT,#pickE,#diffT,#diffE{padding:0 14px;font-size:16px;font-weight:500;height:56px}#title h1{pointer-events:auto}.walk #title h1{pointer-events:none}#bossC{display:block;font-size:14px;font-weight:700;color:#e3d3ff;margin-top:4px;min-height:20px}#items{position:fixed;right:18px;bottom:calc(228px + var(--sb));display:none;gap:8px}.fight #items{display:flex}@media(min-height:560px){.touch #items{flex-direction:column-reverse}}html:not(.touch) #items{bottom:24px;right:24px}.slot{--t:0;position:relative;width:46px;height:46px;padding:0;border-radius:5px;background:rgba(var(--ink),.62);box-shadow:inset 0 0 0 1.5px var(--porcelain);touch-action:none}.slot span{position:absolute;inset:5px;background:center/contain no-repeat}.slot b{position:absolute;right:3px;bottom:0;font-size:14px;line-height:1.35;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}.slot::after{content:'';position:absolute;left:3px;right:3px;top:-6px;height:3px;background:#ffd98a;border-radius:2px;transform:scaleX(var(--t));transform-origin:left}.slot.none{box-shadow:inset 0 0 0 1px rgba(247,250,249,.35)}.slot.none span{opacity:.22}.slot:active{background:#143a61}.slot.got{animation:got .5s}@keyframes got{40%{transform:scale(1.25)}}.slot kbd{position:absolute;left:4px;top:1px;font:700 11px/1.3 inherit;color:#d3dde4;font-family:inherit}.touch .slot kbd{display:none}#boss{position:fixed;left:0;right:0;margin:auto;top:calc(146px + var(--st));width:min(78vw,440px);text-align:center;pointer-events:none;text-shadow:0 1px 8px rgba(var(--ink),.95)}#boss[hidden]{display:none}#boss b{font:400 20px/1.5 "Zen Old Mincho","Hiragino Mincho ProN",serif}#boss i{display:block;height:7px;border:1.5px solid #f7faf9;border-radius:3px;background:rgba(var(--ink),.7);overflow:hidden}#boss u{display:block;height:100%;background:#a78bea;transition:width .18s}.boss.fight #hint{top:calc(222px + var(--st))}@media(min-width:760px){#boss{top:calc(18px + var(--st))}.boss.fight #hint{top:calc(84px + var(--st))}}:root:has(#end:not([hidden])) #boss{opacity:0}.clean #pad,.clean #items,.clean #hud{opacity:0}.cine :is(#pad,#items,#hud,#bar,#jump,#view,#mk,#pk,#x,#scrim,#boss){opacity:0!important;pointer-events:none}
+@media(max-height:520px){#say{top:14%;font-size:26px}}
+@media(max-width:480px){#fight{padding:0 24px}#bar{left:8px;right:8px}#bar button{padding:0 9px}#title{gap:20px}}
+@media(max-height:520px){#title h1{writing-mode:horizontal-tb;font-size:44px;margin:0}#title{gap:32px}#title p{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#diffL [aria-checked=false] i{background:none}#diffL button{min-height:60px}#diffL span{line-height:1.45;text-align:right}
+#bar button{white-space:nowrap}#endT{white-space:nowrap;font-size:min(56px,11.4vw)!important}@media(max-width:380px){.walk #bar button{min-width:38px;flex:none}}@media(max-width:480px){.walk #bar button{padding:0 6px}.walk #bar .t{font-size:15px}}
+.slot{border-radius:50%;background:radial-gradient(circle at 36% 26%,rgba(96,146,196,.42),rgba(10,24,42,.74) 75%);box-shadow:inset 0 0 0 2px #d9b566,0 2px 8px rgba(var(--ink),.45)}.slot span{inset:8px}.slot b{right:-3px;bottom:-3px;min-width:18px;height:18px;border-radius:9px;background:#0c151f;box-shadow:0 0 0 1.5px #d9b566;font-size:12px;line-height:18px;text-align:center;text-shadow:none}.slot b:empty{display:none}.slot.none{box-shadow:inset 0 0 0 1px rgba(217,181,102,.45)}
+.slot::after{left:-4px;right:-4px;top:-4px;bottom:-4px;height:auto;border-radius:50%;transform:none;background:conic-gradient(#ffe9b0 calc(var(--t)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 88%);mask:radial-gradient(closest-side,transparent 86%,#000 88%)}.slot:active{background:#1b4a7a}
+.slot b{z-index:1}#view{border-radius:22px;padding:0 16px;background:radial-gradient(circle at 30% 20%,rgba(96,146,196,.42),rgba(10,24,42,.7) 75%);box-shadow:inset 0 0 0 2px #d9b566b0;color:var(--porcelain)}
+.dial .du0,.dial .du{stroke-width:5;fill:none}.dial .du0{stroke:rgba(12,21,31,.62)}.dial .du{stroke:#6fc0ff;stroke-dasharray:100;stroke-dashoffset:0;stroke-linecap:butt;transition:stroke-dashoffset .15s,stroke .2s}.dial em{position:absolute;inset:0 0 14%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:28px;line-height:1;color:#fff;text-shadow:0 0 6px #0c151f,0 1px 3px #0c151f}.dial em:empty{display:none}.dial.lock svg>g:last-of-type,.dial.lock .nd{opacity:.22}.dial.lock b{opacity:.6}.dial.no{animation:no .32s}@keyframes no{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+html:not(.touch).fight #pad{display:block;right:24px;bottom:92px;width:70px;height:70px}html:not(.touch) #pad :is(#bCut,#bWave){display:none}html:not(.touch) #bGuard{right:0;bottom:0;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas><div id="scrim"></div><div id="scrimT"></div>
+<div id="title"><h1>夕凪の港町</h1><div><p id="sub"></p><button id="cont" class="plate" hidden>続きから</button><button id="fight" class="plate">剣を抜く</button><button id="pickT" hidden>場所を選ぶ</button><button id="go">街を歩く</button><button id="diffT"></button></div></div>
+<div id="hurt"></div><div id="x"></div><div id="threat"><i></i><i></i><i></i><i></i></div><div id="hud"><div id="hp"><div id="hpb"></div></div><div id="ki"><i></i><i></i><i></i></div><div id="left"></div></div><div id="boss" hidden><b id="bossN"></b><i><u id="bossB"></u></i><span id="bossC"></span></div><div id="say" role="status"></div><div id="mk"><b id="mkN"></b><span id="mkD"></span></div><div id="pk"></div><div id="stick" hidden><i></i></div><button id="jump" class="dial" aria-label="跳ぶ" hidden></button><div id="pad"><button id="bCut" class="dial" aria-label="斬る"></button><button id="bGuard" class="dial" aria-label="受け"></button><button id="bWave" class="dial" aria-label="飛ぶ斬撃"></button></div><div id="items"></div><button id="view">視点</button><div id="hint"></div><div id="end" hidden><h2 id="endT"></h2><p id="endP"></p><button id="again" class="plate"></button><button id="pickE">場所を選ぶ</button><button id="diffE"></button><button id="leave">街を歩く</button></div>
+<div id="diff" role="dialog" aria-label="難しさを選ぶ" hidden><h2>難しさを選ぶ</h2><div id="diffL" role="radiogroup"></div><button id="diffX">閉じる</button></div><div id="pick" role="dialog" aria-label="場所を選ぶ" hidden><h2>どこから始める</h2><p id="pickD" hidden>お試しモード　すべての場所を開いています</p><div id="pickL"></div><button id="pickX">閉じる</button></div><div id="bar"><button class="t" data-p="sunset">夕暮れ</button><button class="t" data-p="night">夜</button><button class="t" data-p="snow">雪</button><button class="t" data-p="morning">朝</button><span class="sp"></span><button id="bgm" class="u">曲 入</button><button class="u" id="snd" aria-pressed="true">音 入</button><button class="u" id="hide" aria-label="表示を隠す">隠す</button><button class="u" id="back" hidden>戻る</button></div>
+<div id="veil"><div id="msg" role="status">道具を運んでいます</div><div id="prog"><i></i></div><button id="retry" class="plate" hidden>再読み込み</button></div>
+<script>
+/* works even when the 3D library never arrives */
+function bootFail(m){if(window.__up)return;document.getElementById('msg').textContent=m;document.getElementById('prog').hidden=true;document.getElementById('retry').hidden=false}
+document.getElementById('retry').onclick=()=>location.reload();
+const bootTimer=setTimeout(()=>{if(!window.__lib)bootFail('通信に時間がかかっています')},20000);
+</script>
+<script type="module" onerror="bootFail('3Dの部品を読み込めませんでした。通信状況を確認して、再読み込みしてください')">

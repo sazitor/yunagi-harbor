@@ -91,19 +91,22 @@ function stepParts(dt){const A=parts.geometry.attributes;for(let i=0;i<PN;i++){c
 const SPARK=[4,2.4,.9],BLUE=[.8,1.8,4],MOTE=[1.6,2.2,3],EMBER=[4,1.7,.4];
 
 /* ---------- sound ---------- */
-/* a bull's bellow, an octave too low: a torn voice through an opening throat, with the ground under it */
-function bellow(t,v=1,D=2.15){
-  const out=AC.createGain(),sh=AC.createWaveShaper(),c=new Float32Array(513);for(let i=0;i<513;i++){const x=i/256-1;c[i]=Math.tanh(x*2.6)}sh.curve=c;
-  out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(1.0*v,t+.16);out.gain.setValueAtTime(1.0*v,t+D*.58);out.gain.exponentialRampToValueAtTime(.001,t+D);out.connect(master);
-  // the throat shakes about thirty times a second
-  const am=AC.createGain(),lfo=AC.createOscillator(),dep=AC.createGain();am.gain.value=.62;lfo.type='triangle';lfo.frequency.setValueAtTime(24,t);lfo.frequency.linearRampToValueAtTime(33,t+.6);lfo.frequency.linearRampToValueAtTime(19,t+D);dep.gain.value=.38;lfo.connect(dep).connect(am.gain);lfo.start(t);lfo.stop(t+D);
-  const pitch=(o,m)=>{const f=o.frequency;f.setValueAtTime(58*m,t);f.exponentialRampToValueAtTime(92*m,t+.38);f.linearRampToValueAtTime(86*m,t+D*.6);f.exponentialRampToValueAtTime(43*m,t+D)};
-  for(const[m,g]of[[1,.5],[1.012,.42],[.5,.45],[1.5,.13]]){const o=AC.createOscillator(),G=AC.createGain();o.type='sawtooth';pitch(o,m);G.gain.value=g;o.connect(G).connect(am);o.start(t);o.stop(t+D)}
-  am.connect(sh);
-  // closed "m", open "oh", closing again
-  for(const[a,b,z,q,g]of[[170,390,210,3.2,1.25],[420,760,430,4.5,.62],[1500,2100,1300,5,.10]]){const f=AC.createBiquadFilter(),G=AC.createGain();f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+.5);f.frequency.setValueAtTime(b,t+D*.55);f.frequency.exponentialRampToValueAtTime(z,t+D);G.gain.value=g;sh.connect(f).connect(G).connect(out)}
-  const lp=AC.createBiquadFilter(),lg=AC.createGain();lp.type='lowpass';lp.frequency.value=130;lg.gain.value=.55;sh.connect(lp).connect(lg).connect(out);
-  const s=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();s.buffer=noiseB;s.loop=true;nf.type='bandpass';nf.Q.value=.8;nf.frequency.setValueAtTime(260,t);nf.frequency.linearRampToValueAtTime(620,t+.5);nf.frequency.linearRampToValueAtTime(220,t+D);ng.gain.value=.55;s.connect(nf).connect(ng).connect(out);s.start(t);s.stop(t+D)}
+/* a bull's bellow: "mmm" through the nose, then the mouth falls open on a long "ooh"; a beast an octave below stands behind it */
+function bellow(t,v=1,D=2.5){
+  const G=g=>{const q=AC.createGain();q.gain.value=g;return q},out=G(1);out.connect(master);
+  const o0=out.gain;o0.setValueAtTime(.0001,t);o0.linearRampToValueAtTime(1.3*v,t+.12);o0.setValueAtTime(1.3*v,t+.36);o0.linearRampToValueAtTime(2.7*v,t+.64);o0.setValueAtTime(2.7*v,t+1.72);o0.linearRampToValueAtTime(1.5*v,t+2.05);o0.exponentialRampToValueAtTime(.001,t+D);
+  // low hum, a swell upward, a held note that sags, and the voice breaking upward once before it falls
+  const pitch=(o,m)=>{const f=o.frequency;for(const[k,q]of[[0,74],[.3,80],[.62,122],[1.05,116],[1.55,104],[1.68,131],[1.86,98],[D,58]])k?f.linearRampToValueAtTime(q*m,t+k):f.setValueAtTime(q*m,t)};
+  const vib=AC.createOscillator(),vd=G(2.6);vib.frequency.value=5.2;vib.connect(vd);vib.start(t);vib.stop(t+D);
+  // a light rattle in the throat, only once the mouth is open
+  const am=G(.84),lfo=AC.createOscillator(),dep=AC.createGain();lfo.type='triangle';lfo.frequency.value=27;dep.gain.setValueAtTime(.03,t);dep.gain.linearRampToValueAtTime(.17,t+.8);lfo.connect(dep).connect(am.gain);lfo.start(t);lfo.stop(t+D);
+  for(const[m,g]of[[1,.7],[1.008,.46],[.5,.15],[.251,.12]]){const o=AC.createOscillator(),q=G(g);o.type='sawtooth';pitch(o,m);if(m>=1)vd.connect(o.frequency);o.connect(q).connect(am);o.start(t);o.stop(t+D)}
+  const sh=AC.createWaveShaper(),c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*1.5);sh.curve=c;am.connect(sh);
+  // formants: closed nose -> open "oh" -> "oo"
+  for(const[fs,q,gs]of[[[235,240,520,470,300],4.2,[1.5,1.5,1.5,1.4,1.1]],[[820,820,930,820,640],6,[.08,.08,2.1,1.7,.7]],[[2100,2100,2350,2250,2000],7,[.02,.02,.5,.38,.08]]]){
+    const f=AC.createBiquadFilter(),g=AC.createGain();f.type='bandpass';f.Q.value=q;[0,.34,.66,1.7,D].forEach((k,i)=>{k?(f.frequency.linearRampToValueAtTime(fs[i],t+k),g.gain.linearRampToValueAtTime(gs[i],t+k)):(f.frequency.setValueAtTime(fs[i],t),g.gain.setValueAtTime(gs[i],t))});sh.connect(f).connect(g).connect(out)}
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=125;sh.connect(lp).connect(G(.5)).connect(out);
+  const s=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();s.buffer=noiseB;s.loop=true;nf.type='bandpass';nf.Q.value=.9;nf.frequency.value=560;ng.gain.setValueAtTime(.05,t);ng.gain.linearRampToValueAtTime(.24,t+.7);ng.gain.linearRampToValueAtTime(.36,t+D);s.connect(nf).connect(ng).connect(out);s.start(t);s.stop(t+D)}
 function sfx(k,v=1){if(!on||!AC)return;const t=AC.currentTime,noise=(f0,f1,d,g,q=1,type='bandpass')=>{const s=AC.createBufferSource();s.buffer=noiseB;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const G=AC.createGain();G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+d*.25);G.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(G).connect(master);s.start(t,Math.random()*3,d+.02)},
   tone=(f,d,g,f1=f,type='sine')=>{const o=AC.createOscillator(),G=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);G.gain.setValueAtTime(g,t);G.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(G).connect(master);o.start(t);o.stop(t+d)};
   const pk=a=>a[Math.random()*a.length|0];if(k=='whoosh'){rec(pk(['cut0','cut1']),.42,v<1?.8:1.05);v*=1}if(k=='hit')rec(pk(['hit0','hit1']),.75);if(k=='clang')rec(pk(['met0','met1']),.8,.95);if(k=='parry'){rec('met2',.9,1.1);rec('met0',.6,1.25)}if(k=='roll')rec(pk(['roll0','roll1']),.9);if(k=='bell')rec('bell',.7,.55*v);

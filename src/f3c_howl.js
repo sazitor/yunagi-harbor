@@ -44,7 +44,7 @@ function howlPose(e,m,q,t,armed){
   return out?{by:1.66+s0*.6,pit:-.32,hd:-.34,k:17}:{by:mix(1.42,1.02,q),pit:mix(.12,.62,q),hd:mix(0,.3,q),k:6};
 }
 function howlFx(e,m,t,dt){
-  if(!e.hwl){e.hwl=1;e.pulse=0;sfx('roar',1.3);sfx('rumble');BT.shake=1.7;buzz(160)}
+  if(!e.hwl){e.hwl=1;e.pulse=0;sfx('bellow',1.1);sfx('rumble');BT.shake=1.7;buzz(160)}
   BT.shake=Math.max(BT.shake,.75*(1-sst(.9,1.7,t)));e.flare=1-sst(1.2,1.9,t);
   if((e.pulse-=dt)<0&&t<1.3){e.pulse=.42;ring3([e.x,e.y,e.z],[1.9,.45,.25]);const p=m.hd.getWorldPosition(new V3());burst(p.x+Math.sin(e.a)*.5,p.y+.1,p.z+Math.cos(e.a)*.5,26,6,[.5,.42,.46],.16,.9,-.4)}
 }

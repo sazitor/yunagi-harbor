@@ -30,7 +30,7 @@ function plantAxe(e,a){
   const g=G_();a.ax.updateWorldMatrix(true,false);g.matrixAutoUpdate=false;g.matrix.copy(a.ax.matrixWorld);
   g.add(new THREE.Mesh(AXG,e.m.F.iron),new THREE.Mesh(AXG,e.m.F.line));scene.add(g);PLANTED.push({g,a});a.ax.visible=false;
   const p=a.tip.getWorldPosition(new V3()),y=e.y;
-  BT.shake=1.25;buzz(60);sfx('thud',1.6);sfx('hit');sfx('clang',.45);ring3([p.x,y,p.z],[1.3,.7,.35]);crackAt(p.x,y,p.z,1.7);pebbles(p.x,y,p.z,1.3);BT.jp=1.5;BT.jt=0;
+  BT.shake=1.25;buzz(60);sfx('slam',1.15);ring3([p.x,y,p.z],[1.3,.7,.35]);crackAt(p.x,y,p.z,1.7);pebbles(p.x,y,p.z,1.3);BT.jp=1.5;BT.jt=0;
   burst(p.x,y+.08,p.z,46,5,[1.7,1.2,.7],.07,.8,7);burst(p.x,y+.1,p.z,26,2.2,[.6,.52,.44],.13,1.4,1.1);
 }
 function takeAxes(){for(const{g,a}of PLANTED){scene.remove(g);a.ax.visible=true}PLANTED.length=0}

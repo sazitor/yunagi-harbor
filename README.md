@@ -23,6 +23,7 @@
 | 受け（直前なら受け流し） | 「受け」を押し続ける | 右クリックを押し続ける |
 | 回避 | 左側を素早くはじく | Shiftを短く押す |
 | 飛ぶ斬撃 | 「飛ぶ斬撃」 | Q |
+| 大技「時断ち」（光が3つたまったとき） | 「飛ぶ斬撃」を長押し | F |
 | 突き／薙ぎ払い | 敵の近くで右側を上へ／横へはじく | E／R |
 | 跳ぶ | 「跳ぶ」 | スペース |
 | アイテム | 丸い枠を押す | 1〜4 |
@@ -45,6 +46,7 @@ python3 -m http.server   # http://localhost:8000 を開く
 
 - three.js（MIT）
 - 効果音の一部：[Kenney](https://kenney.nl/)（CC0）
+- 宝箱・松明・魔導書の台の3Dモデル：[CC0 PROPS](https://nayuengin.github.io/cc0-props/)（CC0）。軽くして使っています
 - 斬撃表現の考え方：[slashfx](https://github.com/KanghyuckMoon/slashfx)（MIT）
 - フォント：Zen Old Mincho、Zen Kaku Gothic New（SIL Open Font License）
 - 音楽はこのゲームのためのオリジナルです

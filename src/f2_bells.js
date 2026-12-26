@@ -50,7 +50,7 @@ function buildBells(){const M=(p)=>patch(new THREE.MeshStandardMaterial(p),{figu
   const vm_=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{uT:U.uT},vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;varying vec3 w;uniform float uT;${NOISE}void main(){float n=fb(vec2(w.x*2.2,w.y*1.7-uT*.5));gl_FragColor=vec4(mix(vec3(.003,.003,.009),vec3(.10,.06,.32),smoothstep(.55,.82,n)),.96);}`});
   GATES.forEach((g,i)=>{g.m=new THREE.Mesh(new THREE.PlaneGeometry(i?2:2.7,g.h),vm_);g.m.position.set((g.c.x0+g.c.x1)/2,g.y+g.h/2,g.top?g.c.z1:(g.c.z0+g.c.z1)/2);g.m.rotation.y=g.top?0:PI/2;g.m.visible=false;scene.add(g.m)});
   for(const s of STOP){const g=new THREE.Group();g.position.set(s.p[0],s.p[1]+s.y,s.p[2]);const c={cafe:[3.2,1.7,.6],book:[.7,1.7,3.6],house:[1.2,2.8,1.4]}[s.id],m=new THREE.MeshBasicMaterial({color:new THREE.Color(...c)});g.add(new THREE.Mesh(new THREE.OctahedronGeometry(.11),m));const h=new THREE.Mesh(new THREE.TorusGeometry(.2,.008,6,32),m);h.rotation.x=1.3;g.add(h);g.visible=false;scene.add(g);s.g=g}
-  hideInMirror.push(beam,crumbs);resetClocks(9)}
+  hideInMirror.push(beam,crumbs);propsBuild();resetClocks(9)}
 
 /* pieces of dial, brass and thorn. They fly out, hang where time stands still, then turn to light */
 let shd,shT=9;
@@ -80,7 +80,7 @@ function landings(L){for(const k of L){const y=.07+TW.up*k;let b=-1,B=9;for(let 
 const near3=(p,d)=>Math.hypot(p[0]-me.p.x,p[2]-me.p.z)<d&&Math.abs(p[1]-me.p.y)<.9;
 BT.aimAt=()=>{const p=BT.phase=='brk'?ST[BT.wave].c:BT.phase=='climb'&&BT.fl>=2?TOP:null;return p&&near3(p,5)?p:null};
 /* a cut that reaches a clock or the bell */
-function strikeBell(){if(!BT.on||BT.over)return false;
+function strikeBell(){if(!BT.on||BT.over)return false;if(strikeChest())return true;
   if(BT.phase=='climb'&&BT.fl>=2&&near3(TOP,3.4)){hitBell();return true}
   const c=CK[BT.wave];if(!c||c.dead||BT.fl!=null)return false;const p=ST[BT.wave].c;if(!near3(p,2.9))return false;const dx=me.p.x-p[0],dz=me.p.z-p[2],l=Math.hypot(dx,dz)||1,x=p[0]+dx/l*.55,y=p[1]+1.7,z=p[2]+dz/l*.55;
   if(BT.phase!='brk'){c.u.uF.value=.8;c.sh=.4;sfx('clang',.7);star(x,y,z,.8,[.7,.5,2],.2);if(BT.phase=='fight'&&(BT.wt2||0)<BT.time){BT.wt2=BT.time+6;hint('闇に守られている。先に影を倒す',3500)}return false}
@@ -134,7 +134,7 @@ function guide(dt){const cl=BT.phase=='climb',on=BT.on&&!BT.over&&(BT.phase=='go
   let best=null,bd=13;for(const s of STOP){const v=BT.on&&!BT.over&&!s.used;s.g.visible=v;if(!v)continue;s.g.rotation.y+=dt*1.6;s.g.position.y=s.p[1]+s.y+Math.sin(U.uT.value*2)*.04;const dy=Math.abs(s.p[1]-me.p.y),d=Math.hypot(s.p[0]-me.p.x,s.p[2]-me.p.z);if(d<1.25&&dy<1&&!(s.id=='cafe'&&BT.hp>=BT.mx)){s.used=true;take(s)}else if(d<bd&&dy<9&&BT.phase!='fight'){bd=d;best=s}}
   if(best){$('pk').innerHTML='';$('pk').append(best.n,document.createElement('br'),best.d);place2($('pk'),best.p[0],best.p[1]+best.y+.45,best.p[2])}else $('pk').style.opacity=0;
   if(ringT<3){ringT+=dt;ringFx.visible=true;const k=1+ringT*17;ringFx.scale.set(k,1,k);ringFx.material.uniforms.uO.value=Math.max(0,1-ringT/1.8);if(ringT>1.8)ringFx.visible=false}}
-function take(s){sfx('glint');sfx('parry');burst(me.p.x,me.p.y+1,me.p.z,36,2.6,s.id=='cafe'?[3,1.8,.7]:s.id=='book'?BLUE:[1.2,3,1.4],.06,.9,-1);if(s.id=='cafe'){BT.hp=BT.mx;say('温かいコーヒーで一息ついた')}else if(s.id=='book'){BT.up=1;BT.ki=3;say('飛ぶ斬撃が強くなった')}else{BT.mx=130;BT.hp=Math.min(130,BT.hp+30);say('体力の上限が増えた')}hud()}
+function take(s){sfx('glint');sfx('parry');burst(me.p.x,me.p.y+1,me.p.z,36,2.6,s.id=='cafe'?[3,1.8,.7]:s.id=='book'?BLUE:[1.2,3,1.4],.06,.9,-1);if(s.id=='cafe'){BT.hp=BT.mx;note('温かいコーヒーで一息ついた',{item:0})}else if(s.id=='book'){BT.up=1;BT.ki=3;note('飛ぶ斬撃が強くなった')}else{BT.mx=130;BT.hp=Math.min(130,BT.hp+30);note('体力の上限が増えた')}hud()}
 
 /* the run is written down every few seconds, so a closed page costs one stretch at most */
 let svT=0;function saveRun(){if(BT.on&&!BT.over&&BT.inv&&(BT.wave||BT.cp))LS.set('save',{w:BT.wave,cp:BT.cp||0,inv:BT.inv,known:BT.known,mx:BT.mx,up:BT.up,kills:BT.kills,parries:BT.parries,dodges:BT.dodges,time:BT.time,used:STOP.map(q=>!!q.used)})}

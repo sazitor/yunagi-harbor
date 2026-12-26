@@ -33,7 +33,7 @@ void main(){float a=q.x,t=uT-a*uS;float lead=uH-a-.05*(1.-q.y)-.03*vn(vec2(q.y*1
  float ln=0.;for(int i=0;i<4;i++){float k=float(i);float y=.52+.13*k+sin(a*(4.2+k*1.3)+k*2.1+uSeed)*.085*th;ln+=exp(-abs(q.y-y)*(150.-k*14.))*(1.-.16*k);}
  ln*=th*(1.-smoothstep(.10,.42,t))*uW;
  float ed=exp(-abs(r-.93)*26.)*keep*(1.-smoothstep(.05,.26,t));
- vec3 em=pale*ed*.75+vec3(1.,.93,.8)*head*r*1.5*keep+mix(vec3(1.6,2.6,3.4),vec3(4.2,2.6,1.0),uG)*ln;
+ vec3 em=pale*ed*1.25+vec3(1.,.93,.8)*head*r*2.3*keep+mix(vec3(1.6,2.6,3.4),vec3(4.2,2.6,1.0),uG)*ln;
  float nf=smoothstep(.45,1.25,vZ)*uN;
  gl_FragColor=vec4((c*al+em*(1.-.4*al))*nf,al*nf);}`}));
     // spray: every drop is thrown off along the cut and falls; all motion is in the shader
@@ -53,8 +53,8 @@ void main(){float t=uT-s.x;l=t<0.?0.:1.-t/s.y;c=k;float e=(1.-exp(-3.*max(t,0.))
 function star(x,y,z,size,col,life=.2){const S=STARS[stI=(stI+1)%STARS.length];S.l=S.L=life;S.s.position.set(x,y,z);S.s.material.uniforms.uZ.value=size;S.s.material.uniforms.uC.value.setRGB(...col);S.s.material.uniforms.uA.value=Math.random()*3.14;S.s.visible=true}
 const slP={p:new V3(),q:new THREE.Quaternion()},slB=[],slT=[];for(let i=0;i<=SA;i++){slB.push(new V3());slT.push(new V3())}
 function slash(){ // called as a move starts; the whole sweep is known in advance
-  if(!TP||act.name=='ring')return;const m=act.pm,K=m.k,th=act.name=='thrust',S=SL[slI=(slI+1)%SLN],t0=act.name=='a3'?mix(K[0][0],K[1][0],.45):K[0][0],t1=K[Math.min(3,K.length-1)][0],G=act.m.heavy||BT.pow>0?1:0,v=new V3(),y=new V3();
-  const reach=act.m.heavy?1.52:1.34;
+  if(!TP||act.name=='ring'||act.name=='ult')return;const m=act.pm,K=m.k,th=act.name=='thrust',S=SL[slI=(slI+1)%SLN],t0=act.name=='a3'?mix(K[0][0],K[1][0],.45):K[0][0],t1=K[Math.min(3,K.length-1)][0],G=act.m.heavy||BT.pow>0?1:0,v=new V3(),y=new V3();
+  const reach=act.m.heavy?1.74:1.48;
   for(let i=0;i<=SA;i++){const a=i/SA;if(th){slB[i].set(.07+Math.sin(a*7.5)*.17*(1-a),1.25+Math.cos(a*7.5)*.17*(1-a),-.5-a*1.95);slT[i].set(.07-Math.sin(a*7.5)*.34*(1-a*.8),1.25-Math.cos(a*7.5)*.34*(1-a*.8),-.5-a*1.95)}
     else{samplePose(m,mix(t0,t1,a),slP,act.from,TPOSE.fight);y.set(0,1,0).applyQuaternion(slP.q);slB[i].copy(slP.p).addScaledVector(y,.12);slT[i].copy(slP.p).addScaledVector(y,reach)}}
   // a cut seen edge-on would be a hairline, so its width is rolled toward the camera around the path
@@ -64,7 +64,7 @@ function slash(){ // called as a move starts; the whole sweep is known in advanc
   for(let i=0;i<=SA;i++){v.copy(slT[Math.min(SA,i+1)]).sub(slT[Math.max(0,i-1)]);r.copy(slT[i]).sub(slB[i]);n.crossVectors(v,r).normalize();for(let j=0;j<=SR;j++){const k=i*(SR+1)+j;P.setXYZ(k,mix(slB[i].x,slT[i].x,j/SR),mix(slB[i].y,slT[i].y,j/SR),mix(slB[i].z,slT[i].z,j/SR));N.setXYZ(k,n.x,n.y,n.z)}}
   P.needsUpdate=N.needsUpdate=true;
   const D=S.d.geometry.attributes,sw=t1-t0;for(let i=0;i<SD;i++){const a=Math.pow(Math.random(),.75),k=Math.min(SA-1,a*SA|0),e=.72+Math.random()*.3;v.copy(slT[k+1]).sub(slT[k]);const l=v.length();v.multiplyScalar((1.6+Math.random()*4)/(l||1));r.copy(slT[k]).sub(slB[k]).normalize();v.addScaledVector(r,.3+Math.random()*2.2);v.x+=rrR(-.7,.7);v.y+=rrR(-.2,1.3);v.z+=rrR(-.7,.7);
-    n.lerpVectors(slB[k],slT[k],e);const z=.006+Math.pow(Math.random(),3)*.02,li=.28+Math.random()*.42,b=a*sw+Math.random()*.05;for(let c=0;c<4;c++){const q=i*4+c;D.position.setXYZ(q,n.x,n.y,n.z);D.v.setXYZ(q,v.x,v.y,v.z);D.s.setXYZ(q,b,li,z)}}
+    n.lerpVectors(slB[k],slT[k],e);const z=.007+Math.pow(Math.random(),3)*.03,li=.28+Math.random()*.42,b=a*sw+Math.random()*.05;for(let c=0;c<4;c++){const q=i*4+c;D.position.setXYZ(q,n.x,n.y,n.z);D.v.setXYZ(q,v.x,v.y,v.z);D.s.setXYZ(q,b,li,z)}}
   for(const k of['position','v','s'])D[k].needsUpdate=true;
   S.on=true;S.act=act.m;S.t=-t0;S.sw=sw;S.live=true;S.u.uS.value=sw;S.u.uG.value=G;S.u.uW.value=G||(act.iai?.8:0);S.u.uSeed.value=Math.random()*60;S.u.uH.value=0;S.cut=1}
 function stepSlashes(dt){for(const S of SL){if(!S.on)continue;S.t+=dt;
@@ -72,4 +72,4 @@ function stepSlashes(dt){for(const S of SL){if(!S.on)continue;S.t+=dt;
     if(S.live){S.d.matrix.copy(S.m.matrix.copy(HERO.m.body.matrixWorld));S.m.matrixWorldNeedsUpdate=S.d.matrixWorldNeedsUpdate=true;if(S.t>S.sw)S.live=false;else if(act.m!=S.act||SL[slI]!=S){S.live=false;S.cut=clamp(S.t/S.sw)}}
     const h=Math.min(S.cut,clamp(S.t/S.sw));S.u.uH.value=h;S.u.uT.value=S.t;const v=S.t>0&&TP&&walking;S.m.visible=v&&S.t<S.sw+.5;S.d.visible=v;if(S.t>S.sw+.85||S.cut<=0){S.on=S.m.visible=S.d.visible=false}}
   for(const s of STARS)if(s.l>0){s.l-=dt;s.s.material.uniforms.uL.value=Math.max(0,s.l/s.L);if(s.l<=0)s.s.visible=false}}
-function clearSlashes(){for(const S of SL)S.on=S.m.visible=S.d.visible=false;for(const s of STARS){s.l=0;s.s.visible=false}}
+function clearSlashes(){clearUlt();for(const S of SL)S.on=S.m.visible=S.d.visible=false;for(const s of STARS){s.l=0;s.s.visible=false}}

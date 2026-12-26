@@ -7,16 +7,35 @@ const NOISE=`
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return ns(p)*.5+ns(p*2.03+7.)*.25+ns(p*4.1+3.)*.15+ns(p*8.3)*.1;}`;
+/* what his clothes are made of. fx = (stuff, across, down): 1 cloth, 2 brass, 3 leather, 5 cape, 6 coat skirt */
+const HEROF={head:`varying vec3 vFX,vOP;
+float hTw(float x){return sin(x)*(1.-smoothstep(.5,1.7,fwidth(x)));}
+float hFold(vec2 q){return ns(vec2(q.x*27.+q.y*2.6,q.y*1.9+3.))*.62+ns(vec2(q.x*58.-q.y*4.,q.y*3.1+7.))*.30+ns(vec2(q.x*12.,q.y*6.))*.16;}`,
+col:`float hI=floor(vFX.x+.5);bool hC=hI==1.||hI>4.5;vec2 hP=vec2(atan(vOP.x,vOP.z+.0001)*.14+vOP.x*.25,vOP.y);
+if(hC){float tw=hTw((hP.x+hP.y*.8)*2300.)*.055+hTw((hP.x*.7-hP.y)*3100.)*.022;diffuseColor.rgb*=1.+tw+(fb(hP*vec2(46.,38.))-.5)*.13;
+ float lu=dot(diffuseColor.rgb,vec3(.33)),fo=hFold(hP);float br=smoothstep(.60,.655,fo)*(1.-smoothstep(.66,.84,fo)*.7);diffuseColor.rgb*=mix(vec3(1.),lu>.4?vec3(.80,.83,.92):vec3(.62,.66,.78),br*(gl_FrontFacing?.85:.4));diffuseColor.rgb*=1.+.10*smoothstep(.42,.32,fo);}
+if(hI==3.){float sc=smoothstep(.56,.76,fb(vOP.xy*34.+vOP.z*21.));diffuseColor.rgb*=.84+.32*fb(vOP.yz*vec2(58.,70.)+vOP.x*40.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.7+.012,sc*.4);}
+if(hI==5.&&gl_FrontFacing){float y=(vFX.z-.905)/.07,u=vFX.y*42.,k=floor(u),x=abs(fract(u)-.5);float big=step(mod(k,3.),.5),w=fwidth(u)*.9+.02;
+ float d=big>.5?x*1.25+abs(y-.5)*.95-.42:abs(length(vec2(x*1.1,(y-.5)*.8))-.17)-.055;float g=smoothstep(w,-w,d)*(big>.5?1.-smoothstep(w,-w,d+.2)*.85:1.);g*=step(0.,y)*step(y,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.36,.085),g*.92);}
+if(hI==6.&&gl_FrontFacing){float v=vFX.z,w=fwidth(v)*.8+.001;float b=smoothstep(.885-w,.885+w,v)*(1.-smoothstep(.965-w,.965+w,v));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0137,.0595,.155),b);
+ float l=smoothstep(.0065+w,.0065,abs(v-.872))+smoothstep(.004+w,.004,abs(v-.978));float st=smoothstep(.0022+w,.0022,abs(v-.925))*step(.35,fract(vFX.y*70.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.36,.085),clamp(l+st*.8,0.,1.));}
+`,
+nor:`if(hC){float e=.004,h0=hFold(hP),hx=hFold(hP+vec2(e,0.)),hy=hFold(hP+vec2(0.,e));vec3 T=normalize(cross(vec3(0.,1.,0.),normal)+1e-4),B=cross(normal,T);float kk=hI==5.?.0035:.0062;normal=normalize(normal-(T*(hx-h0)+B*(hy-h0))*kk/e*(gl_FrontFacing?1.:-1.));}`,
+out:`{vec3 V=normalize(vViewPosition),hR=reflect(-V,normal);float Lm=dot(directionalLights[0].color,vec3(.33))*.25+.12+dot(reflectedLight.indirectDiffuse/(diffuseColor.rgb+.01),vec3(.33));
+if(hI==2.){float q=hR.y*.5+.5+hR.x*.12;float m=.34+.75*smoothstep(.38,.62,q)-.2*smoothstep(.66,.74,q)*smoothstep(.86,.78,q);outgoingLight=outgoingLight*m+vec3(1.,.80,.42)*smoothstep(.80,.93,q)*Lm*.85+vec3(1.,.72,.36)*smoothstep(.36,.28,q)*smoothstep(.16,.26,q)*Lm*.18;}
+if(hI==3.){float q=hR.y*.75+hR.x*.35;outgoingLight+=vec3(.95,.86,.76)*(smoothstep(.55,.95,q)*.055+smoothstep(.86,.97,q)*.10)*Lm;}
+if(hI==5.){float f=pow(clamp(1.-abs(dot(V,normal)),0.,1.),2.5);outgoingLight+=vec3(.10,.22,.48)*f*Lm*.42;}}`};
 function patch(m,o={}){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,m.userData.u||{});if(!(o.toon||o.ink||o.view||o.figure))s.uniforms.uT=U.uW;
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uT;'+(o.ink||o.toon==3?'varying vec3 vL;':'')+(o.toon==3?'varying vec2 vQ;':'')+(o.cloth2?CLOTH:''))
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.sway?`transformed+=vec3(sin(uT*1.3+position.x*.9+position.z)*.045,sin(uT*1.9+position.x*2.)*.02,cos(uT*1.1+position.z*.8)*.04)*${o.sway.toFixed(2)};`:'')+(o.ink||o.toon==3?'vL=position;':'')+(o.toon==3?'vQ=uv;':'')+(o.cloth2?'transformed=clothMove(transformed,uT);':'')+(o.ink==1?'transformed.xz*=1.+.13*sin(uT*3.6+position.y*5.+atan(position.x,position.z)*3.)*smoothstep(1.1,0.,position.y);':''))
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uT;'+(o.ink||o.toon==3?'varying vec3 vL;':'')+(o.toon==3?'varying vec2 vQ;':'')+(o.hero?'attribute vec3 fx;varying vec3 vFX,vOP;':'')+(o.cloth2?CLOTH:''))
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.sway?`transformed+=vec3(sin(uT*1.3+position.x*.9+position.z)*.045,sin(uT*1.9+position.x*2.)*.02,cos(uT*1.1+position.z*.8)*.04)*${o.sway.toFixed(2)};`:'')+(o.ink||o.toon==3?'vL=position;':'')+(o.toon==3?'vQ=uv;':'')+(o.hero?'vFX=fx;vOP=position;':'')+(o.cloth2?'transformed=clothMove(transformed,uT);':'')+(o.ink==1?'transformed.xz*=1.+.13*sin(uT*3.6+position.y*5.+atan(position.x,position.z)*3.)*smoothstep(1.1,0.,position.y);':''))
       .replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'+(o.view?'gl_Position.z=gl_Position.z*.04-gl_Position.w*.955;':''));
     let f=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vW;uniform sampler2D uWM;uniform float uLamp,uSnow,uFogD,uT,uWet;uniform vec3 uSun,uFogC,uFogS;uniform sampler2D uRefl;uniform mat4 uTM;uniform vec3 uIB[${NR*2}];uniform vec4 uIL[${NR*5}];uniform vec3 uLC,uWC;${o.toon==3?'varying vec3 vL;varying vec2 vQ;':''}${o.ink?'varying vec3 vL;uniform float uDis,uFl;uniform vec3 uRim;':''}${NOISE}`)
+varying vec3 vW;uniform sampler2D uWM;uniform float uLamp,uSnow,uFogD,uT,uWet;uniform vec3 uSun,uFogC,uFogS;uniform sampler2D uRefl;uniform mat4 uTM;uniform vec3 uIB[${NR*2}];uniform vec4 uIL[${NR*5}];uniform vec3 uLC,uWC;${o.toon==3?'varying vec3 vL;varying vec2 vQ;':''}${o.ink?'varying vec3 vL;uniform float uDis,uFl;uniform vec3 uRim;':''}${NOISE}${o.hero?HEROF.head:''}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
 ${o.ink?`float dn=fb(vL.xy*5.+vL.z*4.)*.85+.1;if(dn<uDis*1.05)discard;${o.ink==3?'if(fb(vec2(atan(vL.x,vL.z)*2.6,vL.y*2.2-uT*.35))<smoothstep(-.45,-1.5,vL.y)*.8)discard;':''}${o.ink==1?'if(fb(vec2(atan(vL.x,vL.z)*2.4,vL.y*2.6-uT*.8))<smoothstep(.5,-.12,vL.y)*.85)discard;':''}`:''}
 vec3 gN=inverseTransformDirection(normalize(vNormal),viewMatrix);float pud=0.,sn=0.;int ib=-1;for(int i=0;i<${NR};i++)if(all(greaterThan(vW,uIB[i*2]))&&all(lessThan(vW,uIB[i*2+1])))ib=i;
+${o.hero?HEROF.col:''}
 ${o.wall?`{float g=fb(vec2(vW.x+vW.z,vW.y*.35)*1.6);diffuseColor.rgb*=mix(.62,1.,smoothstep(-.1,1.7+g,vUvY))*(.86+.24*g);}`:''}
 ${o.ground?`pud=smoothstep(.5,.63,fb(vW.xz*.22+3.))*uWet;diffuseColor.rgb*=mix(1.,.5,uWet*.75+pud*.25);`:''}
 ${o.water?'pud=1.;':`sn=uSnow*smoothstep(.35,.75,gN.y+(fb(vW.xz*1.7)-.5)*${o.ground?'1.1-.12':'.5'});${o.leaf?'sn*=.75;':''}if(ib>=0)sn=0.;${o.toon||o.ink||o.view||o.figure?'sn=0.;':''}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),sn);`}`)
@@ -25,7 +44,7 @@ roughnessFactor=mix(roughnessFactor,.9,sn);${o.ground?'roughnessFactor=mix(rough
     .replace('#include <normal_fragment_maps>',`${o.water?`{vec2 p=vW.xz;float e=.12;float k=1./(1.+length(vW-cameraPosition)*.05);
 #define WH(q) (fb((q)*.9+vec2(uT*.22,uT*.13))+.6*fb((q)*2.3-vec2(uT*.31,-uT*.2)))
 float a=WH(p),b=WH(p+vec2(e,0)),c=WH(p+vec2(0,e));vec3 wn=normalize(vec3((a-b)*.2*k,e,(a-c)*.2*k));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`:`#include <normal_fragment_maps>
-normal=normalize(mix(normal,normalize(vNormal)*(gl_FrontFacing||${o.leaf?'true':'false'}?1.:-1.),max(pud*.93,sn*.8)));`}`)
+normal=normalize(mix(normal,normalize(vNormal)*(gl_FrontFacing||${o.leaf?'true':'false'}?1.:-1.),max(pud*.93,sn*.8)));${o.hero?HEROF.nor:''}`}`)
     .replace('#include <aomap_fragment>',`
 ${o.toon?`{vec3 full=diffuseColor.rgb*directionalLights[0].color*RECIPROCAL_PI;float q=dot(reflectedLight.directDiffuse,vec3(1.))/(dot(full,vec3(1.))+1e-5);float tn=smoothstep(.1,.17,q)*.62+q*.22;reflectedLight.directDiffuse=full*tn${o.toon==2?'*.86+full*.1;reflectedLight.indirectDiffuse*=vec3(1.20,1.10,1.06)':''};reflectedLight.directSpecular*=0.;reflectedLight.indirectSpecular*=.15;
  // like cel paint: shade never sinks far below the lit tone, and coloured ambient only tints it
@@ -50,7 +69,7 @@ vec2 ruv=rp.xy/rp.w+N.xz*vec2(.10,.16)*${o.water?'1.5':'mix(1.,.25,pud)'};
 float lod=${o.water?'.6':'mix(3.6,.0,pud)'};vec3 rf=textureLod(uRefl,clamp(ruv,.002,.998),lod).rgb;
 rf=min(rf,vec3(6.));float fr=.035+.93*pow(1.-nv,${o.water?'4.':'3.4'});
 float k=fr*${o.water?'1.':'uWet*mix(.42,1.,pud)*(1.-sn)'};
-outgoingLight=mix(outgoingLight,rf,k);}`:''}${o.ink?`outgoingLight+=uRim*pow(clamp(1.-abs(dot(normalize(vViewPosition),normal)),0.,1.),2.8)*(gl_FrontFacing?.8:.15)+vec3(.6,1.2,2.6)*smoothstep(.09,.0,dn-uDis*1.05)*step(.001,uDis);outgoingLight=mix(outgoingLight,vec3(.42,.46,.55),uFl*.42);`:''}${o.toon?'outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.10*smoothstep(.62,.8,1.-abs(dot(normalize(vViewPosition),normal)))*step(0.,gN.y+.4);{float L=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.02);if(L>.78)outgoingLight*=(.78+(L-.78)*.28)/L;}':''}
+outgoingLight=mix(outgoingLight,rf,k);}`:''}${o.ink?`outgoingLight+=uRim*pow(clamp(1.-abs(dot(normalize(vViewPosition),normal)),0.,1.),2.8)*(gl_FrontFacing?.8:.15)+vec3(.6,1.2,2.6)*smoothstep(.09,.0,dn-uDis*1.05)*step(.001,uDis);outgoingLight=mix(outgoingLight,vec3(.42,.46,.55),uFl*.42);`:''}${o.toon?'outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.10*smoothstep(.62,.8,1.-abs(dot(normalize(vViewPosition),normal)))*step(0.,gN.y+.4);'+(o.hero?HEROF.out:'')+'{float L=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))/max(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.02);if(L>.78)outgoingLight*=(.78+(L-.78)*.28)/L;}':''}
 #include <opaque_fragment>`)
     .replace('#include <fog_fragment>',`{vec3 vd=vW-cameraPosition;float d=length(vd);vd/=d;float fg=1.-exp(-d*uFogD);fg*=mix(1.,.45,smoothstep(2.,40.,vW.y));
 gl_FragColor.rgb=mix(gl_FragColor.rgb,uFogC+uFogS*pow(max(dot(vd,uSun),0.),5.),fg);}`);

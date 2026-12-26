@@ -112,7 +112,7 @@ function crackAt(x,y,z,r){if(!CRKT)CRKT=crackTex();let o=CRK.length<8?null:CRK.r
 function pebbles(x,y,z,p){
   if(!PEB){const m=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xa89c8a,roughness:.95,emissive:0x3a3126,emissiveIntensity:.55}),48);m.frustumCulled=false;m.userData.keep=1;scene.add(m);PEB={m,i:0,L:Array.from({length:48},()=>({t:9})),o:new THREE.Object3D()}}
   for(let k=0;k<Math.round(13*p);k++){const q=PEB.L[PEB.i=(PEB.i+1)%48],a=Math.random()*6.283,r=.35+Math.random()*1.7;Object.assign(q,{t:0,x:x+Math.sin(a)*r,z:z+Math.cos(a)*r,y,vx:Math.sin(a)*.9*Math.random()*p,vz:Math.cos(a)*.9*Math.random()*p,vy:(1.7+Math.random()*2.4)*Math.min(1.3,p)*(1.15-r*.25),s:.022+Math.random()*.04,w:3+Math.random()*12})}}
-function stepGround(dt){
+function stepGround(dt){stepProps(dt);
   for(const o of CRK)if(o.m.visible){o.t+=dt;o.m.scale.setScalar(o.r*(.45+.55*sst(0,.09,o.t)));o.m.material.opacity=.85*(1-sst(3.2,5.5,o.t));if(o.t>5.5)o.m.visible=false}
   if(PEB){let live=0;PEB.L.forEach((q,i)=>{const O=PEB.o;if(q.t<3.2){live=1;q.t+=dt;q.vy-=11*dt;q.y0??=0;const g=q.g??(q.g=q.y);q.y+=q.vy*dt;if(q.y<g+q.s*.6){q.y=g+q.s*.6;q.vy=Math.abs(q.vy)>.6?-q.vy*.34:0;q.vx*=.55;q.vz*=.55}q.x+=q.vx*dt;q.z+=q.vz*dt;O.position.set(q.x,q.y,q.z);O.rotation.set(q.t*q.w*(q.vy?1:0),i,0);O.scale.setScalar(q.s*(1-sst(2.4,3.2,q.t)))}else{q.g=undefined;O.scale.setScalar(0)}O.updateMatrix();PEB.m.setMatrixAt(i,O.matrix)});PEB.m.visible=!!live;PEB.m.instanceMatrix.needsUpdate=true}}
 /* p = 1 is a full step close by */

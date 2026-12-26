@@ -165,6 +165,6 @@ async function boot(){try{stage('石畳を敷いています',15);await wait();c
   hideInMirror=[sea,snowP,dust,...ms.filter(m=>['cobble','slabW'].includes(m.userData.mat))];hashCol();roomM=ms.filter(m=>m.userData.rk);hideInMirror.push(...roomM,...ms.filter(m=>!m.userData.rk&&['metal','flower','glassy','sign'].includes(m.userData.mat)));buildTowerParts();countryside();freeCPU();BT.init();HERO.init();resize();setPreset(cur);let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(resize,180)});
   const h=window.claude?.hot;h?.snapshot?.(()=>({p:me.p.toArray(),y:me.yaw,c:cur}));const d=h?.data;if(d?.p){me.p.fromArray(d.p);me.yaw=d.y;if(PRE[d.c])setPreset(d.c)}
   stage('空を描いています',95);await wait();cine(0);render();window.__up=1;LS.set('boot',null);
-  window.__t={viewSync,ambience,joy,ptr,R,me,cam,SHOTS,setPreset,render,U,scene,move,free,resize,FIN,bloom,MAT,floorAt,groundY,COL,BT,HERO,TW,TF,stepTower};
+  window.__t={viewSync,ambience,joy,ptr,R,me,cam,SHOTS,setPreset,render,U,scene,move,free,resize,FIN,bloom,MAT,floorAt,groundY,COL,BT,HERO,TW,TF,stepTower,CHEST,PICK,strikeBell};
   resumeUI();if(!window.__hold){$('veil').classList.add('off');alive(1);requestAnimationFrame(t=>{last=t;loop(t)})}else window.__ready=1}catch(e){console.error(e);bootWhy(e);window.__ready='err '+e.stack}}
 boot();

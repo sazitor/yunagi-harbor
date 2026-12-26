@@ -1,0 +1,13 @@
+/* small news (things picked up, shield back, a parry) gathers in its own list, away from the big lettering in the middle */
+const NOTES=[];let noteBox;
+{const s=document.createElement('style');s.textContent=`#log{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(300px + var(--st));display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(62vw,270px);pointer-events:none}
+@media(max-height:520px){#log{top:calc(144px + var(--st));max-width:min(30vw,270px)}}
+#log div{display:flex;align-items:center;gap:8px;min-height:32px;padding:3px 13px 3px 5px;border-radius:17px;background:rgba(var(--ink),.72);box-shadow:inset 0 0 0 1px rgba(217,181,102,.5);font-size:14px;line-height:1.3;font-weight:700;color:var(--porcelain);opacity:0;transform:translateX(-14px);transition:opacity .22s,transform .22s}
+#log .in{opacity:1;transform:none}#log canvas{width:26px;height:26px;flex:none}#log i{flex:none;width:9px;height:9px;margin:0 5px 0 9px;transform:rotate(45deg);background:#58a8ff}#log i.w{background:#ff8a5c}#log em{font-style:normal;color:#ffd98a;margin-left:6px}#log small{display:block;font-size:12.5px;font-weight:500;line-height:1.4;color:#d3dde4;padding-bottom:3px}#log small span{display:block}
+html:not(.fight) #log,.clean #log,:root:has(#end:not([hidden])) #log{opacity:0!important}`;document.head.append(s);noteBox=document.createElement('div');noteBox.id='log';noteBox.setAttribute('role','log');document.body.append(noteBox)}
+function noteEnd(o){clearTimeout(o.h);const k=NOTES.indexOf(o);if(k>=0)NOTES.splice(k,1);o.el.classList.remove('in');setTimeout(()=>o.el.remove(),240)}
+/* o.item: picture of that item, o.d: a second line, o.warn: something is missing or refused */
+function note(s,o={}){let q=NOTES.find(n=>n.s==s&&!n.d&&!o.d);const ms=o.d?4800:2300;
+  if(q){q.n++;q.em.textContent='×'+q.n;if(o.warn)q.em.textContent='';clearTimeout(q.h);q.h=setTimeout(()=>noteEnd(q),ms);return}
+  const el=document.createElement('div'),t=document.createElement('span'),em=document.createElement('em');if(o.item!=null&&icoT[o.item]?.image){const c=document.createElement('canvas');c.width=c.height=78;c.getContext('2d').drawImage(icoT[o.item].image,0,0,78,78);el.append(c)}else{const i=document.createElement('i');if(o.warn)i.className='w';el.append(i)}
+  t.textContent=s;t.append(em);if(o.d){const m=document.createElement('small');for(const x of[].concat(o.d)){const z=document.createElement('span');z.textContent=x;m.append(z)}t.append(m)}el.append(t);noteBox.append(el);el.offsetWidth;el.classList.add('in');q={s,d:o.d,el,em,n:1};q.h=setTimeout(()=>noteEnd(q),ms);NOTES.push(q);while(NOTES.length>3)noteEnd(NOTES[0])}

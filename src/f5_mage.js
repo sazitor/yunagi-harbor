@@ -44,7 +44,7 @@ function mageStep(e,dt,dx,dz,d){const m=e.m,t=e.t,T0=U.uT.value,toP=Math.atan2(d
     if((d<2.6&&e.bc<1.5||lost>=5.5||!see&&e.bc<0||d>13)&&e.bc<2.4)blink();
     else if(e.cd<0&&see){let o=['chase','line','orbs'];if(p2)o.push('chase','ring');if(e.sc<0&&!others)o=['summon'];o=o.filter(q=>q!=e.ls);e.mv=e.ls=o[Math.random()*o.length|0];e.st='wind';e.t=0;e.gl=false;e.i=0;e.h0=e.hp;e.wind={chase:.6,line:.75,orbs:.65,ring:.8,summon:1.7}[e.mv];if(e.mv=='summon'){say('召喚の詠唱');sfx('rise')}}}
   else if(e.st=='wind'){const q=Math.min(1,t/e.wind);spin=e.mv=='summon'?7:3;glow=1+q*.9;turn=e.mv=='line'&&q>.55?0:5;
-    if(e.mv=='summon'){R.set(-.52,1.95,.12);L.set(.52,1.95,.12);D.set(-.25,1,-.05);fl=.35*q;if(Math.random()<dt*40){const a=Math.random()*6.28;burst(e.x+Math.sin(a)*1.1,e.y+.1,e.z+Math.cos(a)*1.1,1,.5,[1.2,.5,2.6],.08,.9,-3.5)}if(e.hp<e.h0){e.st='stun';e.t=0;e.stT=2.4;e.sc=9;sfx('glass');star(e.x,e.y+1.8,e.z,1.9,[1.8,1.1,3],.35);say('詠唱を止めた')}}
+    if(e.mv=='summon'){R.set(-.52,1.95,.12);L.set(.52,1.95,.12);D.set(-.25,1,-.05);fl=.35*q;if(Math.random()<dt*40){const a=Math.random()*6.28;burst(e.x+Math.sin(a)*1.1,e.y+.1,e.z+Math.cos(a)*1.1,1,.5,[1.2,.5,2.6],.08,.9,-3.5)}if(e.hp<e.h0){e.st='stun';e.t=0;e.stT=2.4;e.sc=9;sfx('glass');star(e.x,e.y+1.8,e.z,1.9,[1.8,1.1,3],.35);note('詠唱を止めた')}}
     else if(e.mv=='orbs'){L.set(.2,1.55,.62);lean=-.06}else{R.set(-.42,1.85,.22);D.set(-.1,1,-.22);lean=-.08}
     if(e.st=='wind'&&!e.gl&&t>e.wind-.3){e.gl=true;const p=m.tip.getWorldPosition(new V3());burst(p.x,p.y,p.z,12,1.2,[2.4,1,5],.13,.28,0);sfx('glint')}
     if(e.st=='wind'&&t>=e.wind){e.st='strike';e.t=0;e.i=0;if(e.mv=='line'){const n=7,ux=Math.sin(e.a),uz=Math.cos(e.a);for(let i=0;i<n;i++)pillar(e,e.x+ux*(1.7+i*1.45),e.z+uz*(1.7+i*1.45),.62,i*.1,.9)}

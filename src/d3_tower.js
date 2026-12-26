@@ -71,6 +71,7 @@ function hollowTower(){const{x:cx,z:cz,r,a,H,up,F:FY,s}=TW,PI=Math.PI,SC=[.95,.9
   bookcase(frame(cx-r,.07,cz-1.6,1,0),2.6,2.6,.36,5);bookcase(frame(cx-r,.07,cz+1.4,1,0),2.6,2.6,.36,5);solid(cx-r,cx-r+.42,cz-3,cz+2.8,0,2.7);
   W('wood',cx-3.9,cx-3.1,.8,.87,cz-3.6,cz-1.6,OAK);for(const X of[-3.85,-3.2])for(const Z of[-3.55,-1.72])W('wood',cx+X,cx+X+.07,.07,.8,cz+Z,cz+Z+.07,OAK);solid(cx-3.9,cx-3.1,cz-3.6,cz-1.6,0,.87);sideLamp(cx-3.6,.87,cz-3.3);geo('metal',new THREE.TorusGeometry(.17,.03,6,20),T4(cx-3.5,.9,cz-2.4,0,PI/2),BRASS);geo('metal',new THREE.TorusGeometry(.1,.025,6,16),T4(cx-3.35,.9,cz-2.05,0,PI/2),BRASS);
   for(const[X,Z,y]of[[-1.9,-3.2,8.4],[-1.2,-3.6,6.1]]){rod('metal',[cx+X,y,cz+Z],[cx+X,FY[1]-.7,cz+Z],.02,IRON,5);cyl('metal',cx+X,y-1.7,cz+Z,.27,.27,1.7,BRASS,18)}
+  propSolids();
   // gear hall: iron frame
   for(const X of[-2.5,.9])for(const Z of[-2.5,.9]){W('metal',cx+X-.1,cx+X+.1,FY[1],FY[2]-.7,cz+Z-.1,cz+Z+.1,IRON,'yY');solid(cx+X-.12,cx+X+.12,cz+Z-.12,cz+Z+.12,FY[1],FY[2])}
   for(const Y of[4.2,10.6])for(const Z of[-2.5,.9])W('metal',cx-2.5,cx+.9,FY[1]+Y,FY[1]+Y+.16,cz+Z-.08,cz+Z+.08,IRON);
